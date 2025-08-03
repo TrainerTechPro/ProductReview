@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Business Plan: The 'Built to Last' Blueprint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Action Orange -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive timeline dashboard. The main navigation is a set of four clickable "Phase" cards (Launchpad, Growth, Scaling, Empire) representing the 10-year journey. Clicking a phase dynamically updates the main content area below. This content is organized into logical tabs: Strategy, Operations, Monetization, and Goals/Risks. This structure was chosen because a business plan is inherently a time-based progression; a timeline interface is the most intuitive way for the user (the creator) to explore the specific actions and goals required at each stage of their journey, rather than reading a static, linear document. It turns a passive report into an active exploration tool. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: 10-Year Growth Blueprint -> Goal: Show time-based progression -> Viz: Interactive HTML/CSS timeline cards -> Interaction: Click to update main view -> Justification: Intuitive navigation for a phased plan.
+        - Report Info: Follower/Revenue Goals -> Goal: Compare growth KPIs -> Viz: Line chart (followers) & Stacked Bar chart (revenue mix) -> Interaction: Hover tooltips, chart updates on phase selection -> Justification: Visually compelling way to show growth targets. Library: Chart.js.
+        - Report Info: Phased Equipment Investment -> Goal: Inform on scaling investment -> Viz: Horizontal Bar chart -> Interaction: Hover tooltips -> Justification: Clearly visualizes cost scaling. Library: Chart.js.
+        - Report Info: Content Strategy (Verticals & Flywheel) -> Goal: Organize content plan -> Viz: HTML/CSS grid for verticals, HTML/CSS diagram for flywheel -> Interaction: Hover effects on cards -> Justification: Diagrams are clearer than text for conceptual models.
+        - Report Info: Risks & Mitigation -> Goal: Inform on challenges -> Viz: HTML/CSS accordion -> Interaction: Click to expand/collapse -> Justification: Keeps UI clean and focused.
+        - All choices are made to transform static text into interactive, digestible visual elements.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F7FAFC;
+        }
+        .phase-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .phase-card:hover {
+            transform: translateY(-5px);
+        }
+        .phase-card.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(221, 107, 32, 0.2), 0 4px 6px -2px rgba(221, 107, 32, 0.1);
+            border-color: #DD6B20;
+        }
+        .detail-tab {
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+        .detail-tab.active {
+            color: #DD6B20;
+            border-color: #DD6B20;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .flywheel-arrow {
+            position: absolute;
+            font-size: 2rem;
+            color: #DD6B20;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-2">The "Built to Last" Blueprint</h1>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">An interactive 10-year roadmap for dominating the "Big & Tall" review niche.</p>
+        </header>
+
+        <main>
+            <section id="timeline" class="mb-12">
+                <h2 class="text-2xl font-bold text-center mb-2 text-gray-800">The Journey Ahead</h2>
+                <p class="text-md text-center text-gray-500 mb-8">Select a phase to explore the detailed strategy for that period.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div id="phase-0" class="phase-card active cursor-pointer bg-white p-6 rounded-xl border-2 border-gray-200 shadow-md" onclick="selectPhase(0)">
+                        <span class="block text-sm font-semibold text-orange-600">PHASE 1</span>
+                        <h3 class="text-xl font-bold text-gray-900 mt-1">The Launchpad</h3>
+                        <p class="text-gray-500 mt-2 text-sm">Months 1-3: Focus on validation, velocity, and building your initial audience.</p>
+                    </div>
+                    <div id="phase-1" class="phase-card cursor-pointer bg-white p-6 rounded-xl border-2 border-gray-200 shadow-md" onclick="selectPhase(1)">
+                        <span class="block text-sm font-semibold text-orange-600">PHASE 2</span>
+                        <h3 class="text-xl font-bold text-gray-900 mt-1">The Growth Engine</h3>
+                        <p class="text-gray-500 mt-2 text-sm">Months 3-12: Optimize your content, activate monetization, and scale growth.</p>
+                    </div>
+                    <div id="phase-2" class="phase-card cursor-pointer bg-white p-6 rounded-xl border-2 border-gray-200 shadow-md" onclick="selectPhase(2)">
+                        <span class="block text-sm font-semibold text-orange-600">PHASE 3</span>
+                        <h3 class="text-xl font-bold text-gray-900 mt-1">The Media Brand</h3>
+                        <p class="text-gray-500 mt-2 text-sm">Years 1-5: Scale your team, diversify revenue, and launch your first product.</p>
+                    </div>
+                    <div id="phase-3" class="phase-card cursor-pointer bg-white p-6 rounded-xl border-2 border-gray-200 shadow-md" onclick="selectPhase(3)">
+                        <span class="block text-sm font-semibold text-orange-600">PHASE 4</span>
+                        <h3 class="text-xl font-bold text-gray-900 mt-1">The Empire</h3>
+                        <p class="text-gray-500 mt-2 text-sm">Years 5-10: Solidify authority, build enterprise value, and explore new ventures.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="details" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="-mb-px flex space-x-6" aria-label="Tabs">
+                        <button id="tab-strategy" class="detail-tab active whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg" onclick="selectTab('strategy')">Strategy</button>
+                        <button id="tab-operations" class="detail-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-gray-500 hover:text-gray-700" onclick="selectTab('operations')">Operations</button>
+                        <button id="tab-monetization" class="detail-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-gray-500 hover:text-gray-700" onclick="selectTab('monetization')">Monetization</button>
+                        <button id="tab-goals" class="detail-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-gray-500 hover:text-gray-700" onclick="selectTab('goals')">Goals & Risks</button>
+                    </nav>
+                </div>
+
+                <div id="content-container">
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <script>
+        const data = [
+            {
+                phase: "The Launchpad",
+                strategy: {
+                    title: "Brand Foundation & Content Verticals",
+                    intro: "This initial phase is about establishing your unique identity and testing content ideas. The goal is to create a strong foundation by defining your brand's core value—The Atlas Test—and beginning production across key product categories to see what resonates with your first followers.",
+                    points: [
+                        {
+                            title: "Define Your UVP: 'The Atlas Test'",
+                            content: "Establish your brand as the go-to source for stress-testing products for fit, durability, and comfort for the big & tall community. This isn't just a review; it's a real-world trial that smaller creators cannot replicate."
+                        },
+                        {
+                            title: "Establish Core Content Verticals",
+                            content: "Begin creating short-form content (4-5 videos/week) across these four key areas to gather data on audience interest:",
+                            subpoints: ["Apparel & Wearables", "Home & Office Ergonomics", "Automotive & Travel", "Tech & Lifestyle Gear"]
+                        },
+                        {
+                            title: "Master the 'Highlight Reel' Formula",
+                            content: "Focus on a 60-second video format: Strong hook, rapid-fire highlights, the visual 'Atlas Test,' and a clear call-to-action to drive engagement and channel growth."
+                        }
+                    ]
+                },
+                operations: {
+                    title: "The Smartphone Studio & Workflow",
+                    intro: "In Phase 1, the focus is on speed and consistency, not expensive gear. A lean, efficient setup allows you to produce a high volume of content to validate your idea without significant upfront investment. This is about proving the concept with creativity, not capital.",
+                    points: [
+                        {
+                            title: "Phase 1 Equipment: The Smartphone Studio",
+                            content: "Your modern smartphone is the primary camera. Invest in a budget lavalier mic and a ring light to dramatically improve audio and video quality for a minimal cost.",
+                            investment: 175
+                        },
+                        {
+                            title: "Product Acquisition: Self-Funded",
+                            content: "Start by reviewing products you already own or can afford to purchase. Focus on high-interest, lower-cost items to build an initial portfolio of content."
+                        },
+                        {
+                            title: "Workflow: Batch & Engage",
+                            content: "Film and edit videos in batches to maintain a consistent posting schedule. Dedicate daily time to respond to every comment to build your foundational community."
+                        }
+                    ]
+                },
+                monetization: {
+                    title: "Laying the Groundwork",
+                    intro: "Monetization is not the primary focus of Phase 1, but the foundational steps are critical. By setting up affiliate accounts early, you ensure that when a video does take off, you're ready to capture potential revenue from day one.",
+                    points: [
+                        {
+                            title: "Primary Focus: Audience Growth",
+                            content: "The main financial goal is to build an audience, which is the asset that will be monetized later. All efforts are directed towards creating engaging content."
+                        },
+                        {
+                            title: "Activate Affiliate Accounts",
+                            content: "Set up an Amazon Associates account immediately. Even if it generates pennies, it establishes the habit of including links in descriptions for all reviewed products and gear."
+                        }
+                    ],
+                    mix: { ads: 0, affiliate: 100, sponsorships: 0, d2c: 0 }
+                },
+                goals: {
+                    title: "Validation & Velocity",
+                    intro: "The goals for this phase are centered on audience growth and content production. Hitting these numbers validates that the core concept is viable and that you have found an audience that is hungry for your content.",
+                    kpis: [
+                        { label: "TikTok/IG Followers", value: 10000, format: 'integer' },
+                        { label: "YouTube Subscribers", value: 1000, format: 'integer' },
+                        { label: "Short-Form Videos Published", value: 40, format: 'integer' }
+                    ],
+                    risks: [
+                        {
+                            risk: "Low Initial Traction",
+                            mitigation: "Experiment relentlessly with content hooks, formats, and product categories. Analyze what works and iterate quickly. Engage with other creators in the niche to increase visibility."
+                        },
+                        {
+                            risk: "Inconsistent Posting",
+                            mitigation: "Use content batching to create a buffer of ready-to-post videos. A simple content calendar can keep you on track and prevent gaps in your upload schedule."
+                        }
+                    ]
+                }
+            },
+            {
+                phase: "The Growth Engine",
+                strategy: {
+                    title: "Optimization & Authority Building",
+                    intro: "With initial data, this phase is about refining your strategy. You'll double down on successful content verticals and establish your authority with long-form YouTube reviews, creating a flywheel where short-form drives discovery and long-form builds trust.",
+                    points: [
+                        {
+                            title: "Data-Driven Content Decisions",
+                            content: "Analyze Phase 1 metrics to identify your most successful content vertical. Allocate more resources to producing content in that high-performing category."
+                        },
+                        {
+                            title: "Launch Long-Form Content",
+                            content: "Begin producing one in-depth (8-15 minute) YouTube review per week. This builds authority, increases watch time, and unlocks higher ad revenue."
+                        },
+                        {
+                            title: "The Content Flywheel",
+                            content: "Use your weekly long-form video as 'mother content.' Chop it into 5-7 short-form clips to promote the main review and fuel your social channels for the entire week, maximizing efficiency."
+                        }
+                    ]
+                },
+                operations: {
+                    title: "The Pro-sumer Setup",
+                    intro: "As revenue begins to trickle in, it's time to reinvest in your production quality. Upgrading to a dedicated camera and better lighting creates a more professional look that builds viewer trust and justifies higher sponsorship rates later on.",
+                    points: [
+                        {
+                            title: "Phase 2 Equipment: The Pro-sumer Setup",
+                            content: "Upgrade to a mirrorless camera (e.g., Sony ZV-E10) and a 3-point lighting kit. This is the single biggest jump in visual quality you will make.",
+                            investment: 1500
+                        },
+                        {
+                            title: "Product Acquisition: PR & Loaners",
+                            content: "Create a professional media kit. Begin systematic outreach to PR departments of target brands to request product loans, reducing your personal capital expenditure."
+                        },
+                        {
+                            title: "Systematize Workflow",
+                            content: "Develop a formal pre-production process, including scripting, storyboarding, and shot lists. This increases filming efficiency and content quality."
+                        }
+                    ]
+                },
+                monetization: {
+                    title: "Activating Core Revenue Streams",
+                    intro: "This is where the business begins to generate real income. The focus shifts to optimizing affiliate strategies and qualifying for the YouTube Partner Program, turning your growing audience into predictable revenue.",
+                    points: [
+                        {
+                            title: "YouTube Partner Program (YPP)",
+                            content: "Focus on hitting the 4,000 watch hours and 1,000 subscribers required to monetize your long-form content with AdSense. This provides a foundational layer of income."
+                        },
+                        {
+                            title: "Optimize Affiliate Strategy",
+                            content: "Analyze affiliate dashboard data to see which products convert best. Seek direct affiliate partnerships with brands for higher commission rates and custom discount codes for your audience."
+                        }
+                    ],
+                    mix: { ads: 40, affiliate: 60, sponsorships: 0, d2c: 0 }
+                },
+                goals: {
+                    title: "Optimization & Monetization",
+                    intro: "The goals for Year 1 are ambitious, focusing on scaling your audience into the six-figure range and turning that audience into your first consistent income stream. Achieving this proves the business model is sustainable.",
+                    kpis: [
+                        { label: "Primary Platform Followers", value: 100000, format: 'integer' },
+                        { label: "YouTube Subscribers", value: 25000, format: 'integer' },
+                        { label: "Monthly Revenue", value: 1000, format: 'currency' }
+                    ],
+                    risks: [
+                        {
+                            risk: "Algorithm Volatility",
+                            mitigation: "Start building an email list. Offer a free guide or checklist in exchange for an email address. This creates a direct communication channel you own and control."
+                        },
+                        {
+                            risk: "Creator Burnout",
+                            mitigation: "Strictly adhere to a batching schedule. Protect your time off. Burnout is an operational failure; prevent it with systems, not just willpower."
+                        }
+                    ]
+                }
+            },
+            {
+                phase: "The Media Brand",
+                strategy: {
+                    title: "Scaling & Diversification",
+                    intro: "This phase marks the transition from a solo creator to a small media company. The focus is on building systems, hiring help, and diversifying both content and revenue to create a more resilient and valuable brand.",
+                    points: [
+                        {
+                            title: "Build Your Team",
+                            content: "Your first hire is a freelance video editor. This is non-negotiable. It frees up your time to focus on high-value tasks: on-camera performance, brand partnerships, and strategy."
+                        },
+                        {
+                            title: "Content Expansion",
+                            content: "Introduce new formats to deepen audience connection, such as interviews with brand founders or a companion podcast. This expands your reach and creates new inventory for ads."
+                        },
+                        {
+                            title: "The Authenticity Paradox",
+                            content: "As you take on sponsors, maintain a rigid wall between paid promotions and unbiased reviews. Be radically transparent with your audience about your business model to maintain trust."
+                        }
+                    ]
+                },
+                operations: {
+                    title: "The Professional Studio & Team",
+                    intro: "Operations now focus on efficiency at scale. Upgrading to professional gear and building a small team allows for higher quality output and a more sustainable workload, positioning the brand as a leader in the niche.",
+                    points: [
+                        {
+                            title: "Phase 3 Equipment: The Professional Studio",
+                            content: "Invest in a cinema camera, professional audio, and high-quality lighting with softboxes. This brings your production value to a level that commands top-tier sponsorship rates.",
+                            investment: 7500
+                        },
+                        {
+                            title: "Hire a Virtual Assistant (VA)",
+                            content: "Offload administrative tasks like managing emails, scheduling, and comment moderation to a VA, further freeing you up to be the creative director of your brand."
+                        },
+                        {
+                            title: "Inbound Product Flow",
+                            content: "At this scale, your deal flow will shift from outbound outreach to managing inbound requests from brands for reviews and partnerships."
+                        }
+                    ]
+                },
+                monetization: {
+                    title: "High-Value Partnerships & D2C",
+                    intro: "With a large, established audience, you can now command significant fees for brand partnerships. This phase also marks the critical first step into direct-to-consumer (D2C) sales, the key to long-term enterprise value.",
+                    points: [
+                        {
+                            title: "Secure Major Sponsorships",
+                            content: "Move from one-off deals to long-term, multi-video partnerships with major brands in your core verticals. These are more lucrative and stable."
+                        },
+                        {
+                            title: "Launch D2C: Merchandise",
+                            content: "Launch your first line of branded merchandise (e.g., 'Atlas Tested' t-shirts) using a print-on-demand service. This is a low-risk way to test the D2C model and build brand affinity."
+                        }
+                    ],
+                    mix: { ads: 25, affiliate: 35, sponsorships: 35, d2c: 5 }
+                },
+                goals: {
+                    title: "Scaling & Diversification",
+                    intro: "By Year 5, the goal is to be a recognized leader with a multi-platform audience in the millions and a diversified, five-figure monthly income. Success here means you've built a real, sustainable media business.",
+                    kpis: [
+                        { label: "Primary Platform Followers", value: 1000000, format: 'integer' },
+                        { label: "YouTube Subscribers", value: 500000, format: 'integer' },
+                        { label: "Monthly Revenue", value: 15000, format: 'currency' }
+                    ],
+                    risks: [
+                        {
+                            risk: "Selling Out Perception",
+                            mitigation: "Maintain a high ratio of non-sponsored to sponsored content (e.g., 5:1). Openly discuss your partnership criteria with your audience to reinforce your commitment to honesty."
+                        },
+                        {
+                            risk: "Competitive Incursions",
+                            mitigation: "Your persona is your moat. Double down on community engagement and the unique 'Atlas Test' format. A corporation can't replicate your authentic connection to the audience."
+                        }
+                    ]
+                }
+            },
+            {
+                phase: "The Empire",
+                strategy: {
+                    title: "Authority & Equity",
+                    intro: "The final phase is about cementing your legacy and building long-term, saleable enterprise value. The focus shifts from being an influencer who promotes products to a brand owner who creates them, leveraging years of data and audience trust.",
+                    points: [
+                        {
+                            title: "Launch an Owned Product Line",
+                            content: "Leverage your deep market knowledge to design and launch a proprietary product (e.g., the ultimate office chair for big guys). This transitions you from media to a vertically integrated brand."
+                        },
+                        {
+                            title: "Media Expansion",
+                            content: "Explore higher-level media opportunities like writing a book, launching a podcast network, or producing a documentary series to solidify your status as the undisputed expert in the space."
+                        },
+                        {
+                            title: "Become an Investor/Consultant",
+                            content: "Use your capital and expertise to invest in other 'big & tall' startups or consult for major brands on their product design, creating new, high-leverage income streams."
+                        }
+                    ]
+                },
+                operations: {
+                    title: "The In-House Team & Studio",
+                    intro: "At this stage, operations resemble a full-fledged media company. An in-house team and dedicated studio space are necessary to support a multi-faceted business that includes content, e-commerce, and consulting.",
+                    points: [
+                        {
+                            title: "Build a Full In-House Team",
+                            content: "Hire a full-time producer, business manager, and additional editors to run the day-to-day operations of the media arm of your business."
+                        },
+                        {
+                            title: "Invest in a Dedicated Studio",
+                            content: "Lease or purchase a dedicated studio space. This provides a permanent, controlled environment for high-quality production and serves as the headquarters for your brand."
+                        },
+                        {
+                            title: "Outsource Logistics",
+                            content: "For your D2C product line, partner with a third-party logistics (3PL) provider to handle warehousing, fulfillment, and customer service, allowing you to focus on product design and marketing."
+                        }
+                    ]
+                },
+                monetization: {
+                    title: "Owned Brands & Enterprise Value",
+                    intro: "The monetization strategy culminates in shifting the majority of revenue to high-margin, owned products. This creates a durable, saleable asset that is not dependent on platform algorithms or advertiser budgets.",
+                    points: [
+                        {
+                            title: "D2C as Primary Revenue Driver",
+                            content: "The goal is for your owned product line to become the largest single source of revenue, capturing the full margin from design to sale."
+                        },
+                        {
+                            title: "Product Line Collaborations",
+                            content: "Partner with major brands on co-branded product lines (e.g., '[Your Brand] x Carhartt'), leveraging their distribution for a share of the revenue."
+                        }
+                    ],
+                    mix: { ads: 10, affiliate: 15, sponsorships: 25, d2c: 50 }
+                },
+                goals: {
+                    title: "Authority & Equity",
+                    intro: "The 10-year vision is to build a multi-million follower brand that is a household name in its niche, generating seven-figure annual revenue, and owning valuable intellectual property and physical products.",
+                    kpis: [
+                        { label: "Multi-Platform Audience", value: 5000000, format: 'integer' },
+                        { label: "Annual Revenue", value: 1000000, format: 'currency' },
+                        { label: "Owned D2C Products Launched", value: 3, format: 'integer' }
+                    ],
+                    risks: [
+                        {
+                            risk: "Market Shift / Irrelevance",
+                            mitigation: "Continuously innovate on content formats and stay deeply connected to your community's evolving needs. The brand must evolve with its audience to remain relevant."
+                        },
+                        {
+                            risk: "Key Person Dependence",
+                            mitigation: "Build other personalities within your brand. A co-host or other on-camera talent can help de-risk the business from being 100% dependent on the founder."
+                        }
+                    ]
+                }
+            }
+        ];
+
+        let currentPhase = 0;
+        let currentTab = 'strategy';
+        let charts = {};
+
+        const contentContainer = document.getElementById('content-container');
+
+        function formatValue(value, format) {
+            if (format === 'currency') {
+                return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+            }
+            if (format === 'integer') {
+                return new Intl.NumberFormat('en-US').format(value);
+            }
+            return value;
+        }
+
+        function createContent(phaseIndex) {
+            const phaseData = data[phaseIndex];
+            
+            const strategyHTML = `
+                <div id="content-strategy" class="content-section space-y-8">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900">${phaseData.strategy.title}</h3>
+                        <p class="mt-2 text-gray-600">${phaseData.strategy.intro}</p>
+                    </div>
+                    <ul class="space-y-6">
+                        ${phaseData.strategy.points.map(point => `
+                            <li class="flex">
+                                <span class="text-orange-500 mr-4 mt-1">▶</span>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">${point.title}</h4>
+                                    <p class="text-gray-600">${point.content}</p>
+                                    ${point.subpoints ? `<ul class="mt-2 space-y-1 list-disc list-inside text-gray-500">${point.subpoints.map(sp => `<li>${sp}</li>`).join('')}</ul>` : ''}
+                                </div>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>`;
+
+            const operationsHTML = `
+                <div id="content-operations" class="content-section space-y-8">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900">${phaseData.operations.title}</h3>
+                        <p class="mt-2 text-gray-600">${phaseData.operations.intro}</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <ul class="space-y-6">
+                            ${phaseData.operations.points.map(point => `
+                                <li class="flex">
+                                    <span class="text-orange-500 mr-4 mt-1">▶</span>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">${point.title}</h4>
+                                        <p class="text-gray-600">${point.content}</p>
+                                    </div>
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <div>
+                            <h4 class="text-lg font-semibold text-center mb-4">Phased Equipment Investment</h4>
+                            <div class="chart-container h-64 md:h-80">
+                                <canvas id="investmentChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            const monetizationHTML = `
+                <div id="content-monetization" class="content-section space-y-8">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900">${phaseData.monetization.title}</h3>
+                        <p class="mt-2 text-gray-600">${phaseData.monetization.intro}</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                         <ul class="space-y-6">
+                            ${phaseData.monetization.points.map(point => `
+                                <li class="flex">
+                                    <span class="text-orange-500 mr-4 mt-1">▶</span>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">${point.title}</h4>
+                                        <p class="text-gray-600">${point.content}</p>
+                                    </div>
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <div>
+                            <h4 class="text-lg font-semibold text-center mb-4">Projected Revenue Mix</h4>
+                            <div class="chart-container h-64 md:h-80">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            const goalsHTML = `
+                <div id="content-goals" class="content-section space-y-8">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900">${phaseData.goals.title}</h3>
+                        <p class="mt-2 text-gray-600">${phaseData.goals.intro}</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-lg font-semibold mb-4">Key Performance Indicators (KPIs)</h4>
+                            <div class="space-y-4">
+                                ${phaseData.goals.kpis.map(kpi => `
+                                    <div class="bg-gray-100 p-4 rounded-lg">
+                                        <p class="text-sm text-gray-500">${kpi.label}</p>
+                                        <p class="text-2xl font-bold text-orange-600">${formatValue(kpi.value, kpi.format)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold mb-4">Risks & Mitigation</h4>
+                            <div class="space-y-3">
+                                ${phaseData.goals.risks.map((risk, index) => `
+                                    <div class="border border-gray-200 rounded-lg">
+                                        <button class="w-full text-left p-4 font-semibold flex justify-between items-center" onclick="toggleAccordion(this)">
+                                            <span>${risk.risk}</span>
+                                            <span class="transform transition-transform duration-300">▼</span>
+                                        </button>
+                                        <div class="px-4 pb-4 text-gray-600 hidden">
+                                            <p>${risk.mitigation}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-semibold text-center mb-4">Audience Growth Targets</h4>
+                        <div class="chart-container h-80">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </div>`;
+
+            contentContainer.innerHTML = strategyHTML + operationsHTML + monetizationHTML + goalsHTML;
+            document.getElementById(`content-${currentTab}`).classList.add('active');
+            
+            renderCharts(phaseIndex);
+        }
+
+        function renderCharts(phaseIndex) {
+            Object.values(charts).forEach(chart => chart.destroy());
+
+            const investmentData = {
+                labels: data.map(d => d.phase),
+                datasets: [{
+                    label: 'Est. Investment (USD)',
+                    data: data.map(d => d.operations.investment || 0),
+                    backgroundColor: data.map((d, i) => i === phaseIndex ? '#DD6B20' : '#E2E8F0'),
+                    borderColor: data.map((d, i) => i === phaseIndex ? '#C05621' : '#CBD5E0'),
+                    borderWidth: 1
+                }]
+            };
+            const investmentCtx = document.getElementById('investmentChart')?.getContext('2d');
+            if(investmentCtx) {
+                charts.investment = new Chart(investmentCtx, {
+                    type: 'bar',
+                    data: investmentData,
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { ticks: { callback: value => formatValue(value, 'currency') } } }
+                    }
+                });
+            }
+
+            const revenueData = {
+                labels: ['Revenue Mix'],
+                datasets: [
+                    { label: 'AdSense', data: [data[phaseIndex].monetization.mix.ads], backgroundColor: '#F6AD55' },
+                    { label: 'Affiliate', data: [data[phaseIndex].monetization.mix.affiliate], backgroundColor: '#ED8936' },
+                    { label: 'Sponsorships', data: [data[phaseIndex].monetization.mix.sponsorships], backgroundColor: '#DD6B20' },
+                    { label: 'D2C', data: [data[phaseIndex].monetization.mix.d2c], backgroundColor: '#C05621' }
+                ]
+            };
+            const revenueCtx = document.getElementById('revenueChart')?.getContext('2d');
+            if(revenueCtx) {
+                charts.revenue = new Chart(revenueCtx, {
+                    type: 'bar',
+                    data: revenueData,
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { x: { stacked: true, ticks: { callback: value => value + '%' } }, y: { stacked: true } },
+                        plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${context.raw}%` } } }
+                    }
+                });
+            }
+
+            const growthData = {
+                labels: data.map(d => d.phase),
+                datasets: [
+                    {
+                        label: 'Primary Platform Followers',
+                        data: data.map(d => d.goals.kpis[0].value),
+                        borderColor: '#DD6B20',
+                        backgroundColor: '#DD6B2020',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'YouTube Subscribers',
+                        data: data.map(d => d.goals.kpis[1].value),
+                        borderColor: '#4A5568',
+                        backgroundColor: '#4A556820',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            };
+            const growthCtx = document.getElementById('growthChart')?.getContext('2d');
+            if(growthCtx) {
+                charts.growth = new Chart(growthCtx, {
+                    type: 'line',
+                    data: growthData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: { y: { type: 'logarithmic', ticks: { callback: value => new Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short' }).format(value) } } }
+                    }
+                });
+            }
+        }
+        
+        function selectPhase(phaseIndex) {
+            currentPhase = phaseIndex;
+            document.querySelectorAll('.phase-card').forEach((card, index) => {
+                card.classList.toggle('active', index === phaseIndex);
+            });
+            createContent(phaseIndex);
+        }
+
+        function selectTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.detail-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.id === `tab-${tabName}`);
+            });
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.toggle('active', section.id === `content-${tabName}`);
+            });
+        }
+
+        function toggleAccordion(button) {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('span:last-child');
+            content.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        window.onload = () => {
+            selectPhase(0);
+        };
+    </script>
+
+</body>
+</html>
